@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Prompting Pyramid - With Examples</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.2) 0%, transparent 50%);
+            animation: backgroundShift 20s ease infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 80px;
+            animation: fadeInDown 1s ease;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header h1 {
+            font-size: 56px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+        }
+        
+        .header .tagline {
+            font-size: 20px;
+            color: #94a3b8;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        /* Progress indicator */
+        .progress-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, 
+                rgba(139, 92, 246, 0.3) 0%,
+                rgba(139, 92, 246, 0.6) 50%,
+                rgba(139, 92, 246, 0.3) 100%
+            );
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            animation: progressFill 3s ease forwards;
+        }
+        
+        @keyframes progressFill {
+            to { height: 100%; }
+        }
+        
+        /* Pyramid Container */
+        .pyramid {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 40px 0;
+        }
+        
+        /* Individual Level Cards */
+        .level-card {
+            position: relative;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            opacity: 0;
+            transform: translateX(-50px);
+            overflow: hidden;
+        }
+        
+        .level-main {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 35px 40px;
+            cursor: pointer;
+        }
+        
+        .level-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.5), rgba(99, 102, 241, 0.3));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .level-card:hover {
+            transform: translateX(20px) scale(1.02);
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 
+                0 20px 60px rgba(139, 92, 246, 0.3),
+                0 0 0 1px rgba(139, 92, 246, 0.1) inset;
+        }
+        
+        .level-card:hover::before {
+            opacity: 1;
+        }
+        
+        /* Staggered animation for each level */
+        .level-card.animate {
+            animation: slideIn 0.6s ease forwards;
+        }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .level-card:nth-child(1) { animation-delay: 0.1s; }
+        .level-card:nth-child(2) { animation-delay: 0.2s; }
+        .level-card:nth-child(3) { animation-delay: 0.3s; }
+        .level-card:nth-child(4) { animation-delay: 0.4s; }
+        .level-card:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* Level Number Badge */
+        .level-number {
+            position: relative;
+            min-width: 90px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 900;
+            color: #fff;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 
+                0 10px 30px rgba(102, 126, 234, 0.4),
+                0 0 0 8px rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .level-card:hover .level-number {
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: 
+                0 15px 40px rgba(102, 126, 234, 0.6),
+                0 0 0 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        /* Counter animation for numbers */
+        @keyframes countUp {
+            from { opacity: 0; transform: scale(0.5) rotate(-180deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        
+        .level-number.count-animate {
+            animation: countUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        /* Level Content */
+        .level-content {
+            flex: 1;
+        }
+        
+        .level-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .level-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .expand-icon {
+            font-size: 24px;
+            color: #8b5cf6;
+            transition: transform 0.3s ease;
+        }
+        
+        .level-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .level-description {
+            font-size: 16px;
+            color: #94a3b8;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        
+        .level-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tag {
+            padding: 6px 14px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #c4b5fd;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .tag:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* Examples Section */
+        .level-examples {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0 40px;
+        }
+        
+        .level-card.expanded .level-examples {
+            max-height: 2000px;
+            padding: 20px 40px 35px 40px;
+        }
+        
+        .examples-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #8b5cf6;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .examples-title::before {
+            content: '→';
+            font-size: 24px;
+        }
+        
+        .example-box {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .example-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #8b5cf6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .example-text {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            color: #e2e8f0;
+            line-height: 1.6;
+            font-weight: 400;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #8b5cf6;
+            margin-bottom: 10px;
+        }
+        
+        .example-result {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            padding-left: 15px;
+            border-left: 3px solid rgba(139, 92, 246, 0.3);
+            margin-top: 10px;
+        }
+        
+        /* Pyramid width variation */
+        .level-card:nth-child(1) { max-width: 100%; }
+        .level-card:nth-child(2) { max-width: 95%; margin-left: 2.5%; }
+        .level-card:nth-child(3) { max-width: 90%; margin-left: 5%; }
+        .level-card:nth-child(4) { max-width: 85%; margin-left: 7.5%; }
+        .level-card:nth-child(5) { max-width: 80%; margin-left: 10%; }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 80px;
+            padding: 40px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 1s ease 0.8s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .footer-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #e0e7ff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .footer-brand {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Glow effect */
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(139, 92, 246, 0.6);
+            }
+        }
+        
+        .level-number {
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 38px;
+            }
+            
+            .header .tagline {
+                font-size: 16px;
+            }
+            
+            .level-card {
+                margin-left: 0 !important;
+                max-width: 100% !important;
+            }
+            
+            .level-main {
+                flex-direction: column;
+                padding: 25px;
+                gap: 20px;
+            }
+            
+            .level-number {
+                min-width: 70px;
+                height: 70px;
+                font-size: 36px;
+            }
+            
+            .level-title {
+                font-size: 22px;
+            }
+            
+            .level-description {
+                font-size: 14px;
+            }
+            
+            .level-examples {
+                padding: 0 25px;
+            }
+            
+            .level-card.expanded .level-examples {
+                padding: 20px 25px 25px 25px;
+            }
+            
+            .progress-line {
+                display: none;
+            }
+            
+            .example-text {
+                font-size: 12px;
+            }
+        }
+        
+        /* Particle effect */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: rgba(139, 92, 246, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>The Prompting Pyramid</h1>
+            <p class="tagline">FROM BASIC QUERIES TO PRODUCTION WORKFLOWS</p>
+        </div>
+        
+        <div class="pyramid">
+            <div class="progress-line">
+                <div class="progress-fill"></div>
+            </div>
+            
+            <!-- LEVEL 5 -->
+            <div class="level-card" data-level="5">
+                <div class="level-main">
+                    <div class="level-number">5</div>
+                    <div class="level-content">
+                        <div class="level-header">
+                            <div>
+                                <div class="level-title">Advanced Verification</div>
+                                <div class="level-description">Red team testing with sustained pressure. Temperature control for precision vs. exploration. Multi-model cross-validation.</div>
+                            </div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                        <div class="level-tags">
+                            <span class="tag">Red Team</span>
+                            <span class="tag">Cross-Check</span>
+                            <span class="tag">Pressure Test</span>
+                            <span class="tag">Production Ready</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-examples">
+                    <div class="examples-title">Real Examples</div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">❌ WITHOUT VERIFICATION</div>
+                        <div class="example-text">"Analyze this H-1B case and tell me if it will be approved."</div>
+                        <div class="example-result">Result: AI sounds confident but may be guessing. No sources cited. No alternative perspectives considered.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">✅ WITH VERIFICATION (Multi-LLM Cross-Check)</div>
+                        <div class="example-text">"Analyze this H-1B case. Cite specific CFR sections. What assumptions are you making? Where might USCIS push back?"<br><br>[Then run same analysis through Claude and ChatGPT. Compare results. Where they disagree = where to dig deeper.]</div>
+                        <div class="example-result">Result: Three models, three perspectives. Disagreements reveal weak points. Sources verified. Ready for production.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">TEMPERATURE CONTROL</div>
+                        <div class="example-text">Low Temp (0.3): "Extract exact dates from this I-140 petition."<br><br>High Temp (0.9): "Brainstorm alternative case strategies for this extraordinary ability petition."</div>
+                        <div class="example-result">Precision for facts. Exploration for creativity. Use the right mode for the right task.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 4 -->
+            <div class="level-card" data-level="4">
+                <div class="level-main">
+                    <div class="level-number">4</div>
+                    <div class="level-content">
+                        <div class="level-header">
+                            <div>
+                                <div class="level-title">Meta-Prompt Technique</div>
+                                <div class="level-description">Ask AI to improve your prompts. "What information should I provide?" Let AI teach you to prompt better.</div>
+                            </div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                        <div class="level-tags">
+                            <span class="tag">The Hack</span>
+                            <span class="tag">Self-Improvement</span>
+                            <span class="tag">Accelerated Learning</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-examples">
+                    <div class="examples-title">Real Examples</div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">YOUR FIRST ATTEMPT</div>
+                        <div class="example-text">"Help me research H-1B wage requirements for software engineers in New York."</div>
+                        <div class="example-result">Generic answer. Missing crucial details.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">THE META-PROMPT</div>
+                        <div class="example-text">"I'm trying to research H-1B prevailing wages. Here's my attempt: [paste above]. What information should I provide, and how should I structure this prompt to get the most accurate analysis?"</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">AI'S IMPROVED VERSION</div>
+                        <div class="example-text">"I need H-1B prevailing wage analysis:<br>• SOC Code: 15-1252 (Software Developer)<br>• MSA: New York-Newark-Jersey City<br>• Experience Level: Level II (2-4 years)<br>• Education: Bachelor's required<br>• Special Skills: React, Node.js, AWS<br><br>Please provide: (1) Current wage floor, (2) Wage source documentation, (3) Comparison to offered wage, (4) Risk assessment."</div>
+                        <div class="example-result">Now you get actionable analysis with proper citations. You learned what details matter.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 3 -->
+            <div class="level-card" data-level="3">
+                <div class="level-main">
+                    <div class="level-number">3</div>
+                    <div class="level-content">
+                        <div class="level-header">
+                            <div>
+                                <div class="level-title">Context Engineering</div>
+                                <div class="level-description">Systematically load documents. Build working memory across messages. Use only verified information provided.</div>
+                            </div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                        <div class="level-tags">
+                            <span class="tag">Memory Load</span>
+                            <span class="tag">Document Control</span>
+                            <span class="tag">Systematic</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-examples">
+                    <div class="examples-title">Real Examples</div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">STEP 1: LOAD CONTEXT</div>
+                        <div class="example-text">"I'm going to provide three documents for an O-1 visa case:<br>1. Job description<br>2. Candidate resume<br>3. Degree transcript<br><br>After I paste each one, just confirm receipt. Don't analyze yet."</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">STEP 2: STRUCTURED ANALYSIS</div>
+                        <div class="example-text">"Now, using ONLY the information I've provided above, analyze:<br>1. Which O-1 criteria are clearly met?<br>2. What evidence gaps exist?<br>3. Where is the case weakest?<br><br>CRITICAL: If information is missing from my documents, state that explicitly. Do not make assumptions or generate examples."</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">WHY THIS WORKS</div>
+                        <div class="example-result">You control the AI's knowledge base. It can only work from YOUR documents, not generic internet knowledge. This prevents hallucination and keeps analysis grounded in your specific case.</div>
+                    </div>
+                    
+                    <div class="example-box" style="border: 2px solid rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.05);">
+                        <div class="example-label">🔥 ADVANCED: PROJECT KNOWLEDGE FOLDERS</div>
+                        <div class="example-result" style="color: #c4b5fd; font-weight: 600; margin-bottom: 15px;">Build pre-vetted knowledge bases that become your AI's source of truth. This is production-level context engineering.</div>
+                        
+                        <div class="example-text" style="background: rgba(15, 23, 42, 0.9); margin-bottom: 15px;">
+<strong>THE WORKFLOW:</strong><br><br>
+1. DEEP RESEARCH PHASE<br>
+   • Pick a topic (NIW cases, SEO strategy, Midjourney v7 prompting)<br>
+   • Have Claude research it<br>
+   • Have ChatGPT research same topic<br>
+   • Have Gemini research same topic<br><br>
+2. DISTILLATION PHASE<br>
+   • Compare all three reports<br>
+   • Identify inconsistencies<br>
+   • Flag conflicting information<br>
+   • Note what each model missed<br><br>
+3. VERIFICATION PHASE<br>
+   • Research the inconsistencies specifically<br>
+   • Verify facts against primary sources<br>
+   • Refine until zero incorrect data<br>
+   • Document sources for everything<br><br>
+4. DEPLOYMENT PHASE<br>
+   • Save as project knowledge folder<br>
+   • Reference in all future prompts<br>
+   • AI now works from YOUR vetted knowledge
+                        </div>
+                        
+                        <div class="example-label">REAL EXAMPLE: NIW POLICY GUIDANCE</div>
+                        <div class="example-text">
+<strong>Initial Prompt to 3 LLMs:</strong><br>
+"Research current USCIS policy guidance on National Interest Waiver cases. Focus on:<br>
+• Matter of Dhanasar framework<br>
+• Recent policy memoranda<br>
+• AAO decisions from 2023-2024<br>
+• Evidence requirements by field<br><br>
+Cite all sources with dates and document numbers."
+                        </div>
+                        
+                        <div class="example-label">DISTILLATION FINDINGS</div>
+                        <div class="example-result">
+✅ All 3 agreed: Dhanasar requires substantial merit, national scope, balance of factors<br>
+❌ Claude cited 2023 memo that doesn't exist<br>
+❌ ChatGPT missed recent AAO decision on STEM PhDs<br>
+❌ Gemini conflated EB-1 and EB-2 evidence standards<br><br>
+→ Did targeted research on each inconsistency<br>
+→ Verified against USCIS.gov directly<br>
+→ Built final vetted document
+                        </div>
+                        
+                        <div class="example-label">HOW TO USE THE FOLDER</div>
+                        <div class="example-text">
+<strong>Every future NIW prompt starts with:</strong><br><br>
+"I'm analyzing an NIW case. Reference ONLY the information in my NIW_Policy_Guidance_2024.md file that I'm about to provide. Do not use general knowledge about NIW cases - work exclusively from this vetted document.<br><br>
+[Paste your vetted knowledge folder content]<br><br>
+Now, using only the information above, analyze this case: [case details]"
+                        </div>
+                        
+                        <div class="example-label">OTHER KNOWLEDGE FOLDERS I'VE BUILT</div>
+                        <div class="example-result" style="color: #94a3b8;">
+📁 <strong>Midjourney_v7_Best_Practices.md</strong><br>
+   • Compared 3 LLM analyses of v7 changes<br>
+   • Tested prompts myself to verify<br>
+   • Built definitive guide<br><br>
+📁 <strong>SEO_Strategy_2024.md</strong><br>
+   • Research from Claude, ChatGPT, Perplexity<br>
+   • Verified against Google documentation<br>
+   • Removed outdated practices all models mentioned<br><br>
+📁 <strong>O1_Visa_Evidence_Standards.md</strong><br>
+   • Cross-referenced 3 LLM analyses<br>
+   • Added actual USCIS adjudicator guidance<br>
+   • Included recent RFE patterns<br><br>
+Each folder: 2-3 hours of research, verification, distillation.<br>
+Then: 100+ hours saved using it as source of truth.
+                        </div>
+                        
+                        <div class="example-label">WHY THIS IS LEVEL 3, NOT LEVEL 5</div>
+                        <div class="example-result">
+Level 5 is about verifying AI outputs during use.<br>
+Level 3 is about building verified inputs before use.<br><br>
+This technique creates a foundation of truth that makes Level 5 verification easier. You're not just checking each output - you've pre-verified the knowledge base the AI works from.<br><br>
+<strong>Production mindset:</strong> Invest time upfront to save exponentially more time downstream.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 2 -->
+            <div class="level-card" data-level="2">
+                <div class="level-main">
+                    <div class="level-number">2</div>
+                    <div class="level-content">
+                        <div class="level-header">
+                            <div>
+                                <div class="level-title">Structured Prompting</div>
+                                <div class="level-description">Role: Define who the AI is. Goal: State what you need. Context: Provide the situation. Format: Specify output structure.</div>
+                            </div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                        <div class="level-tags">
+                            <span class="tag">RGCF Framework</span>
+                            <span class="tag">Structured</span>
+                            <span class="tag">Actionable</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-examples">
+                    <div class="examples-title">Real Examples</div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">BASIC (Level 1)</div>
+                        <div class="example-text">"What are the requirements for an O-1 visa?"</div>
+                        <div class="example-result">Generic Wikipedia-level answer.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">STRUCTURED (Level 2)</div>
+                        <div class="example-text"><strong>Role:</strong> "You are an immigration attorney with 20 years of experience in extraordinary ability cases."<br><br><strong>Goal:</strong> "I need to evaluate whether my client qualifies for an O-1 visa."<br><br><strong>Context:</strong> "Client is a data scientist with:<br>• 15 peer-reviewed publications<br>• 3 conference presentations<br>• Reviewer for 2 journals<br>• 200+ citations<br>• No major awards"<br><br><strong>Format:</strong> "Provide:<br>1. Qualifying criteria met<br>2. Weak points in the case<br>3. Evidence gaps to address<br>4. Success probability (1-10 scale)"</div>
+                        <div class="example-result">Now you get actionable analysis, not generic information. The AI knows its role, your goal, the specific situation, and how to structure its response.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 1 -->
+            <div class="level-card" data-level="1">
+                <div class="level-main">
+                    <div class="level-number">1</div>
+                    <div class="level-content">
+                        <div class="level-header">
+                            <div>
+                                <div class="level-title">Basic Query</div>
+                                <div class="level-description">Simple questions. Generic answers. Good for quick lookups, not production work. Where everyone starts.</div>
+                            </div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                        <div class="level-tags">
+                            <span class="tag">Starting Point</span>
+                            <span class="tag">Quick Lookup</span>
+                            <span class="tag">Generic</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="level-examples">
+                    <div class="examples-title">Real Examples</div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">TYPICAL LEVEL 1 PROMPTS</div>
+                        <div class="example-text">"What is an H-1B visa?"<br><br>"How long does USCIS processing take?"<br><br>"What documents do I need for naturalization?"<br><br>"Explain the difference between EB-1 and EB-2."</div>
+                        <div class="example-result">These get you encyclopedia-level answers. Fine for learning basics. Not useful for real case work.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">WHY THIS ISN'T ENOUGH</div>
+                        <div class="example-result">❌ No specifics for your situation<br>❌ Can't verify accuracy<br>❌ No actionable insights<br>❌ Not production-ready<br><br>This is where most people stop. Don't be most people.</div>
+                    </div>
+                    
+                    <div class="example-box">
+                        <div class="example-label">WHEN TO USE LEVEL 1</div>
+                        <div class="example-result">✅ Quick fact-checking<br>✅ Learning new terminology<br>✅ Getting conversation started<br>✅ Understanding basics before going deeper<br><br>Then immediately level up to Level 2+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-title">Build Verification Discipline That Works</div>
+            <div class="footer-brand">AI WORKFLOW ACADEMY</div>
+        </div>
+    </div>
+    
+    <script>
+        // Animate levels on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const levelCards = document.querySelectorAll('.level-card');
+            const levelNumbers = document.querySelectorAll('.level-number');
+            
+            setTimeout(() => {
+                levelCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('animate');
+                        levelNumbers[index].classList.add('count-animate');
+                    }, index * 150);
+                });
+            }, 300);
+            
+            // Create floating particles
+            createParticles();
+            
+            // Add click handlers for expand/collapse
+            levelCards.forEach(card => {
+                const mainSection = card.querySelector('.level-main');
+                mainSection.addEventListener('click', function() {
+                    card.classList.toggle('expanded');
+                });
+            });
+        });
+        
+        function createParticles() {
+            const particleCount = 15;
+            for (let i = 0; i < particleCount; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 4 + 's';
+                    particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                    document.body.appendChild(particle);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 7000);
+                }, i * 300);
+            }
+            
+            // Recreate particles periodically
+            setInterval(createParticles, 7000);
+        }
+        
+        // Add hover effect enhancement
+        document.querySelectorAll('.level-card').forEach(card => {
+            const mainSection = card.querySelector('.level-main');
+            mainSection.addEventListener('mouseenter', function() {
+                card.style.zIndex = '10';
+            });
+            
+            mainSection.addEventListener('mouseleave', function() {
+                card.style.zIndex = '1';
+            });
+        });
+    </script>
+</body>
+</html>
